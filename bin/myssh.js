@@ -1,6 +1,10 @@
 #!/usr/bin/env node
 
+import { createRequire } from "module";
 import { Command } from "commander";
+
+const require = createRequire(import.meta.url);
+const { version } = require("../package.json");
 import { loginCommand } from "../commands/login.js";
 import { registerCommand } from "../commands/register.js";
 import { logoutCommand } from "../commands/logout.js";
@@ -98,7 +102,7 @@ const program = new Command();
 program
   .name("myssh")
   .description("Zero-Trust SSH Access Proxy CLI")
-  .version("1.0.0");
+  .version(version);
 
 program
   .command("login")

@@ -3,7 +3,8 @@ import { getToken } from '../lib/config.js';
 import { API_BASE } from '../lib/api.js';
 
 export function proxyCommand(nodeId, options) {
-  const token = getToken();
+  // Check for service token first (CI/CD mode), then fall back to user token
+  const token = process.env.MYSSH_SERVICE_TOKEN || getToken();
   if (!token) {
     process.stderr.write('Not authenticated. Run: myssh login\n');
     process.exit(1);
