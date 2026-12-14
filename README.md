@@ -2,10 +2,25 @@
 
 > Zero-Trust SSH Access — short-lived certificates, zero static keys.
 
-[![npm version](https://img.shields.io/npm/v/myssh)](https://www.npmjs.com/package/myssh)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![npm version](https://img.shields.io/npm/v/@avtl/myssh)](https://www.npmjs.com/package/@avtl/myssh)
+![Node.js](https://img.shields.io/badge/node-18+-339933?logo=node.js&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 `myssh` is a CLI for the MySSH Zero-Trust SSH Access Proxy. Instead of distributing static SSH keys, it authenticates users via JWT and issues **5-minute ephemeral SSH certificates** signed by a central CA. Access is controlled by organization-based RBAC, per-node ACLs, and optional per-node TOTP enforcement — all enforced at certificate issuance time.
+
+
+### Why
+
+Static SSH keys get copied to laptops, never rotated, and outlive the people who had them. Revoking access means editing `authorized_keys` on every server. With myssh, servers trust **one CA**. Users get a certificate that is valid for 5 minutes and works on exactly one node, and access is checked every time a certificate is issued. Removing someone from the org removes their access everywhere, immediately.
+
+The same CLI also includes a **secrets vault** (AES-256-GCM, versioned, with key rotation) that injects secrets into processes at runtime, like Doppler.
+
+```text
+ myssh CLI ──JWT──► MySSH backend ──────────────► checks org role, node ACL, TOTP
+     ▲                   │ signs ephemeral ed25519 pubkey with CA (5-min cert, principal node-<id>)
+     │                   ▼
+     └──── SSH over WebSocket tunnel ────► node (trusts CA only; session rechecked every 30s)
+```
 
 ---
 
